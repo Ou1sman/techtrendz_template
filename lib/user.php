@@ -1,3 +1,4 @@
+
 <?php
 
 function addUser(PDO $pdo, string $first_name, string $last_name, string $email, string $password, $role = "user")
@@ -6,6 +7,16 @@ function addUser(PDO $pdo, string $first_name, string $last_name, string $email,
         @todo faire la requête d'insertion d'utilisateur et retourner $query->execute();
         Attention faire une requête préparer et à binder les paramètres
     */
+
+    $query = $pdo->prepare("INSERT INTO users (first_name, last_name, email, password, role) VALUES (:first_name, :last_name, :email, :password, :role)");
+
+    $query->bindParam(":first_name", $first_name);
+    $query->bindParam(":last_name", $last_name);
+    $query->bindParam(":email", $email);
+    $query->bindParam(":password", $password);
+    $query->bindParam(":role", $role);
+
+    return $query->execute();
 }
 
 function verifyUserLoginPassword(PDO $pdo, string $email, string $password)
@@ -14,16 +25,12 @@ function verifyUserLoginPassword(PDO $pdo, string $email, string $password)
         @todo faire une requête qui récupère l'utilisateur par email et stocker le résultat dans user
         Attention faire une requête préparer et à binder les paramètres
     */
-    $query = $pdo->prepare("insert intoo users (first_name, last_name, email, password, role) VALUES (:first_name, :last_name, :email, :password, :role)");
 
-        $query->bindParam(":first_name", $first_name);
-        $query->bindParam(":last_name", $last_name);
-        $query->bindParam(":email", $email);
-        $query->bindParam(":password", $password);
-        $query->bindParam(":role", $role);
+    $query = $pdo->prepare("SELECT * FROM users WHERE email = :email");
+    $query->bindParam(":email", $email);
+    $query->execute();
 
-    return $query->execute();
- 
+    $user = $query->fetch(PDO::FETCH_ASSOC);
 
     /*
         @todo Si on a un utilisateur et que le mot de passe correspond (voir fonction  native password_verify)
@@ -31,5 +38,9 @@ function verifyUserLoginPassword(PDO $pdo, string $email, string $password)
               sinon on retourne false
     */
 
+    if ($user && password_verify($password, $user["password"])) {
+        return $user;
+    }
 
+    return false;
 }

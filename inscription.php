@@ -1,3 +1,4 @@
+
 <?php
 require_once 'lib/config.php';
 require_once 'lib/tools.php';
@@ -14,6 +15,14 @@ if (isset($_POST['addUser'])) {
         si true a été retourné, on affiche un message "Merci pour votre inscription"
         sinon on affiche une erreur "Une erreur s'est produite lors de votre inscription"
     */
+
+    $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
+
+    if (addUser($pdo, $_POST['first_name'], $_POST['last_name'], $_POST['email'], $password)) {
+        $messages[] = "Merci pour votre inscription";
+    } else {
+        $errors[] = "Une erreur s'est produite lors de votre inscription";
+    }
 }
 
 ?>
@@ -21,6 +30,18 @@ if (isset($_POST['addUser'])) {
 
 
     <?php // @todo afficher les erreurs ?>
+
+    <?php foreach ($errors as $error) { ?>
+        <div class="alert alert-danger" role="alert">
+            <?= $error; ?>
+        </div>
+    <?php } ?>
+
+    <?php foreach ($messages as $message) { ?>
+        <div class="alert alert-success" role="alert">
+            <?= $message; ?>
+        </div>
+    <?php } ?>
 
     <form method="POST">
         <div class="mb-3">
