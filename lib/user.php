@@ -14,7 +14,15 @@ function verifyUserLoginPassword(PDO $pdo, string $email, string $password)
         @todo faire une requête qui récupère l'utilisateur par email et stocker le résultat dans user
         Attention faire une requête préparer et à binder les paramètres
     */
-    
+    $query = $pdo->prepare("insert intoo users (first_name, last_name, email, password, role) VALUES (:first_name, :last_name, :email, :password, :role)");
+
+        $query->bindParam(":first_name", $first_name);
+        $query->bindParam(":last_name", $last_name);
+        $query->bindParam(":email", $email);
+        $query->bindParam(":password", $password);
+        $query->bindParam(":role", $role);
+
+    return $query->execute();
  
 
     /*
